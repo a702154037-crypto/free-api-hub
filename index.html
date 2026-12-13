@@ -39,7 +39,7 @@
     </header>
 
     <div class="controls">
-      <input type="text" id="searchInput" placeholder="搜索平台、模型 ID（如 gemini / deepseek / glm / free）..." />
+      <input type="text" id="searchInput" placeholder="搜索平台、模型 ID（如 gemini / deepseek / glm / qwen）..." />
       <select id="typeFilter">
         <option value="all">全部分类</option>
         <option value="官方永久免费">官方永久免费</option>
@@ -47,12 +47,8 @@
       </select>
     </div>
 
-    <div class="section-title">📌 主流免费平台与公益中转站</div>
+    <div class="section-title" id="sectionTitle">📌 主流免费平台与公益中转站</div>
     <div class="grid" id="providerGrid"></div>
-
-    <div class="section-title" id="orTitle">🆓 OpenRouter 实时免费模型池</div>
-    <div class="card" style="margin-bottom: 14px;" id="orBanner"></div>
-    <div class="grid" id="orGrid"></div>
   </div>
 
   <script>
@@ -72,13 +68,17 @@
 
       document.getElementById("updatedAt").innerText = "最后自动更新：" + globalData.updated_at;
 
-      const pGrid = document.getElementById("providerGrid");
-      pGrid.innerHTML = "";
-      globalData.providers.filter(p => {
+      const filtered = globalData.providers.filter(p => {
         const matchType = typeVal === "all" || p.type === typeVal;
         const matchKw = p.name.toLowerCase().includes(kw) || p.note.toLowerCase().includes(kw) || p.models.some(m => m.toLowerCase().includes(kw));
         return matchType && matchKw;
-      }).forEach(p => {
+      });
+
+      document.getElementById("sectionTitle").innerText = `📌 主流免费平台与公益中转站（共 ${filtered.length} 个）`;
+
+      const pGrid = document.getElementById("providerGrid");
+      pGrid.innerHTML = "";
+      filtered.forEach(p => {
         const card = document.createElement("div");
         card.className = "card";
         card.innerHTML = `
@@ -101,34 +101,6 @@
           </div>
         `;
         pGrid.appendChild(card);
-      });
-
-      const or = globalData.openrouter_free;
-      document.getElementById("orTitle").innerText = `🆓 OpenRouter 实时免费模型池（共 ${or.count} 个可用）`;
-      document.getElementById("orBanner").innerHTML = `
-        <div class="quota">🎁 额度规则：${or.quota}</div>
-        <div class="copy-box" style="margin-top:8px;">
-          <span>${or.base_url}</span>
-          <button onclick="copyText('${or.base_url}', this)">复制 OpenRouter Base URL</button>
-        </div>
-      `;
-
-      const orGrid = document.getElementById("orGrid");
-      orGrid.innerHTML = "";
-      or.models.filter(m => m.id.toLowerCase().includes(kw) || m.name.toLowerCase().includes(kw)).forEach(m => {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="card-header">
-            <span class="title" style="font-size:0.95rem;">${m.name}</span>
-            <span class="badge">${Math.round(m.context / 1024)}K 上下文</span>
-          </div>
-          <div class="copy-box" style="margin-top:8px;">
-            <span>${m.id}</span>
-            <button onclick="copyText('${m.id}', this)">复制ID</button>
-          </div>
-        `;
-        orGrid.appendChild(card);
       });
     }
 
