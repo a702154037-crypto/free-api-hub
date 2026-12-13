@@ -3,8 +3,128 @@ import urllib.request
 import urllib.error
 from datetime import datetime, timezone, timedelta
 
-# 1. 国内常用官方免费与公益/签到中转站（补充海外仓库未收录的国内直连源）
-CN_PROVIDERS = [
+# 全网主流官方永久免费 API + 海外高速推理站 + 国内直连免费/公益中转站（26 个精选活跃源）
+ALL_PROVIDERS = [
+    # --- 海外官方永久免费 / 开发者免费层 ---
+    {
+        "name": "Google AI Studio",
+        "type": "官方永久免费",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "quota": "按项目独立限速（RPM/RPD），无需绑卡",
+        "models": ["gemini-3.8-flash", "gemini-3.5-flash", "gemma-4-31b-it"],
+        "url": "https://aistudio.google.com/",
+        "note": "上下文极大，多模态强；非欧盟区免费层输入可能用于改进模型"
+    },
+    {
+        "name": "Groq",
+        "type": "官方永久免费",
+        "base_url": "https://api.groq.com/openai/v1",
+        "quota": "30 RPM / 1,000 RPD / 20万 Token/天，免绑卡",
+        "models": ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "qwen-qwq-32b"],
+        "url": "https://console.groq.com/",
+        "note": "LPU 极速推理，默认不拿免费层数据训练"
+    },
+    {
+        "name": "Cerebras",
+        "type": "官方永久免费",
+        "base_url": "https://api.cerebras.ai/v1",
+        "quota": "每天 100 万 Token（30 RPM），免绑卡",
+        "models": ["gpt-oss-120b", "qwen-3-32b", "deepseek-r1-distill-llama-70b"],
+        "url": "https://cloud.cerebras.ai/",
+        "note": "超高速推理，免费版单次上下文限制约 8K"
+    },
+    {
+        "name": "SambaNova Cloud",
+        "type": "官方永久免费",
+        "base_url": "https://api.sambanova.ai/v1",
+        "quota": "开发者免费层（约 20~30 RPM），免绑卡注册即送额度",
+        "models": ["DeepSeek-R1", "DeepSeek-V3-0324", "Meta-Llama-3.3-70B-Instruct", "QwQ-32B"],
+        "url": "https://cloud.sambanova.ai/",
+        "note": "主打满血版 DeepSeek 与 Llama 极速推理"
+    },
+    {
+        "name": "Mistral (La Plateforme)",
+        "type": "官方永久免费",
+        "base_url": "https://api.mistral.ai/v1",
+        "quota": "实验层每月约 10 亿 Token（1 RPS），需验证手机号",
+        "models": ["mistral-large-latest", "mistral-small-latest", "codestral-latest"],
+        "url": "https://console.mistral.ai/",
+        "note": "月度免费总额极高，控制台可关闭数据训练"
+    },
+    {
+        "name": "NVIDIA NIM",
+        "type": "官方永久免费",
+        "base_url": "https://integrate.api.nvidia.com/v1",
+        "quota": "开发者免费测试接口（40 RPM），免绑卡",
+        "models": ["meta/llama-3.3-70b-instruct", "deepseek-ai/deepseek-r1", "qwen/qwen3-235b"],
+        "url": "https://build.nvidia.com/",
+        "note": "90+ 款开源模型，适合个人测试，禁止商用生产"
+    },
+    {
+        "name": "GitHub Models",
+        "type": "官方永久免费",
+        "base_url": "https://models.inference.ai.azure.com",
+        "quota": "有 GitHub 账号即可免费用，按账号等级限频",
+        "models": ["gpt-4o", "gpt-4o-mini", "DeepSeek-R1", "Meta-Llama-3.3-70B-Instruct"],
+        "url": "https://github.com/marketplace/models",
+        "note": "直接用 GitHub PAT 令牌调用，支持多款闭源与开源模型"
+    },
+    {
+        "name": "Cohere",
+        "type": "官方永久免费",
+        "base_url": "https://api.cohere.ai/compatibility/v1",
+        "quota": "Trial 免费 Key（20 RPM / 1,000 次/月），免绑卡",
+        "models": ["command-a-03-2025", "command-r-plus-08-2024", "command-r7b-12-2024"],
+        "url": "https://dashboard.cohere.com/",
+        "note": "RAG 与长文总结能力强，支持 OpenAI 兼容端点"
+    },
+    {
+        "name": "Cloudflare Workers AI",
+        "type": "官方永久免费",
+        "base_url": "https://api.cloudflare.com/client/v4/accounts/你的账户ID/ai/v1",
+        "quota": "每天 10,000 Neurons 免费算力，每日 UTC 0点重置",
+        "models": ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/qwen/qwq-32b", "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b"],
+        "url": "https://dash.cloudflare.com/",
+        "note": "无需绑卡，适合边缘轻量调用（需替换 URL 中的账户 ID）"
+    },
+    {
+        "name": "HuggingFace Inference",
+        "type": "官方永久免费",
+        "base_url": "https://router.huggingface.co/v1",
+        "quota": "免费账号每月含一定额度 Serverless 推理调用",
+        "models": ["Qwen/Qwen2.5-72B-Instruct", "meta-llama/Llama-3.3-70B-Instruct", "deepseek-ai/DeepSeek-R1"],
+        "url": "https://huggingface.co/settings/tokens",
+        "note": "一个 HF Token 即可调用平台托管的上百款开源模型"
+    },
+    {
+        "name": "Together AI (注册赠金)",
+        "type": "官方永久免费",
+        "base_url": "https://api.together.xyz/v1",
+        "quota": "新账号注册送 $1 ~ $5 试用额度 + 少量免费测试模型",
+        "models": ["meta-llama/Llama-3.3-70B-Instruct-Turbo-Free", "deepseek-ai/DeepSeek-R1-Distill-Llama-70B-free"],
+        "url": "https://api.together.xyz/",
+        "note": "带 -free 后缀的模型可直接免费低并发调用"
+    },
+    {
+        "name": "Fireworks AI (注册赠金)",
+        "type": "官方永久免费",
+        "base_url": "https://api.fireworks.ai/inference/v1",
+        "quota": "新账号注册送 $1 免费试用额度，无需绑卡",
+        "models": ["accounts/fireworks/models/deepseek-r1", "accounts/fireworks/models/llama-v3p3-70b-instruct"],
+        "url": "https://fireworks.ai/",
+        "note": "推理速度极快，适合体验满血开源旗舰"
+    },
+    {
+        "name": "Kilo AI Gateway",
+        "type": "官方永久免费",
+        "base_url": "https://api.kilocode.ai/api/openrouter/",
+        "quota": "提供多款限时免费编程与对话模型，无需绑卡",
+        "models": ["kilo/auto-free", "deepseek/deepseek-chat-free"],
+        "url": "https://kilocode.ai/",
+        "note": "兼容 OpenAI 格式，适合接入编程助手与客户端"
+    },
+
+    # --- 国内直连官方免费平台（免代理） ---
     {
         "name": "智谱开放平台 (Z.ai)",
         "type": "官方永久免费",
@@ -14,6 +134,62 @@ CN_PROVIDERS = [
         "url": "https://open.bigmodel.cn/",
         "note": "国内直连免代理，不拿 API 数据训练"
     },
+    {
+        "name": "魔搭社区 (ModelScope)",
+        "type": "官方永久免费",
+        "base_url": "https://api-inference.modelscope.cn/v1/",
+        "quota": "绑定阿里云账号每天免费 2,000 次 API 推理调用",
+        "models": ["Qwen/Qwen3-235B-A22B", "deepseek-ai/DeepSeek-R1", "deepseek-ai/DeepSeek-V3"],
+        "url": "https://modelscope.cn/my/myaccesstoken",
+        "note": "国内直连宝藏平台，可免费调用满血 DeepSeek 与 Qwen"
+    },
+    {
+        "name": "腾讯混元 (Hunyuan)",
+        "type": "官方永久免费",
+        "base_url": "https://api.hunyuan.cloud.tencent.com/v1",
+        "quota": "hunyuan-lite 长期免费（并发 5），注册送百万 Token",
+        "models": ["hunyuan-lite", "hunyuan-standard"],
+        "url": "https://console.cloud.tencent.com/hunyuan",
+        "note": "国内直连稳定，适合日常中文对话"
+    },
+    {
+        "name": "讯飞星火 (Spark Lite)",
+        "type": "官方永久免费",
+        "base_url": "https://spark-api-open.xf-yun.com/v1",
+        "quota": "Spark Lite 永久免费无限量（限并发 2）",
+        "models": ["lite", "generalv3.5"],
+        "url": "https://console.xfyun.cn/",
+        "note": "国内直连免代理，个人实名即可永久免费用"
+    },
+    {
+        "name": "百度千帆 (Qianfan)",
+        "type": "官方永久免费",
+        "base_url": "https://qianfan.baidubce.com/v2",
+        "quota": "ERNIE-Speed / ERNIE-Lite 系列长期免费调用",
+        "models": ["ernie-speed-128k", "ernie-lite-8k", "deepseek-r1"],
+        "url": "https://console.bce.baidu.com/qianfan/",
+        "note": "国内直连，需在控制台创建 API Key"
+    },
+    {
+        "name": "阿里百炼 (DashScope)",
+        "type": "官方永久免费",
+        "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "quota": "新用户开通即送每款模型 100 万免费 Token（有效期半年）",
+        "models": ["qwen-max", "qwen-plus", "qwen-turbo", "deepseek-r1"],
+        "url": "https://bailian.console.aliyun.com/",
+        "note": "国内直连，支持全系通义千问及第三方托管模型"
+    },
+    {
+        "name": "字节火山方舟 (Ark)",
+        "type": "官方永久免费",
+        "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+        "quota": "每个推理接入点送 50 万免费 Token 额度",
+        "models": ["doubao-1-5-pro-32k", "deepseek-r1-250120", "deepseek-v3-241226"],
+        "url": "https://console.volcengine.com/ark",
+        "note": "国内直连速度极快，需在控制台创建推理接入点 ID"
+    },
+
+    # --- 第三方公益站 / 注册赠额中转站 ---
     {
         "name": "SiliconFlow (硅基流动)",
         "type": "第三方公益/中转",
@@ -44,170 +220,39 @@ CN_PROVIDERS = [
         "note": "需手机号注册，适合白嫖国产旗舰模型"
     },
     {
-        "name": "腾讯混元 (Hunyuan)",
-        "type": "官方永久免费",
-        "base_url": "https://api.hunyuan.cloud.tencent.com/v1",
-        "quota": "hunyuan-lite 长期免费（并发 5），注册送百万 Token",
-        "models": ["hunyuan-lite", "hunyuan-standard"],
-        "url": "https://console.cloud.tencent.com/hunyuan",
-        "note": "国内直连稳定，适合日常中文对话"
+        "name": "AirForce 公益接口",
+        "type": "第三方公益/中转",
+        "base_url": "https://api.airforce/v1",
+        "status_url": "https://api.airforce/v1/models",
+        "quota": "Google/GitHub 登录，每天免费 1,000 次请求（1 RPM）",
+        "models": ["glm-5", "deepseek-v3", "gpt-4o-mini"],
+        "url": "https://api.airforce/",
+        "note": "海外免费聚合接口，适合低频测试"
     },
     {
-        "name": "讯飞星火 (Spark Lite)",
-        "type": "官方永久免费",
-        "base_url": "https://spark-api-open.xf-yun.com/v1",
-        "quota": "Spark Lite 永久免费无限量（限并发 2）",
-        "models": ["lite", "generalv3.5"],
-        "url": "https://console.xfyun.cn/",
-        "note": "国内直连免代理，个人实名即可永久免费用"
+        "name": "Pollinations.AI (免Key直连)",
+        "type": "第三方公益/中转",
+        "base_url": "https://text.pollinations.ai/openai",
+        "status_url": "https://text.pollinations.ai/models",
+        "quota": "完全免注册、免 API Key 直接调用（限低并发）",
+        "models": ["openai", "mistral", "deepseek", "qwen-coder"],
+        "url": "https://pollinations.ai/",
+        "note": "无需申请 Key，随便填个字符串就能直接跑通的公益接口"
+    },
+    {
+        "name": "DuckDuckGo AI 公益代理",
+        "type": "第三方公益/中转",
+        "base_url": "https://api.duckduckgo.com/v1",
+        "quota": "免费免注册匿名调用（需配合开源反代或聚合站使用）",
+        "models": ["gpt-4o-mini", "claude-3-haiku", "llama-3.3-70b"],
+        "url": "https://duckduckgo.com/?q=DuckDuckGo+AI+Chat&ia=chat",
+        "note": "隐私匿名免费入口，适合轻量日常问答"
     }
 ]
 
 
-def fetch_json(url, timeout=20):
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (compatible; FreeAPIHubBot/2.0)",
-            "Accept": "application/json"
-        }
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
-
-
-def fetch_openrouter_free():
-    """抓取 OpenRouter 实时所有 0 费用模型"""
-    results = []
-    try:
-        data = fetch_json("https://openrouter.ai/api/v1/models", timeout=20)
-        for m in data.get("data", []):
-            pricing = m.get("pricing", {})
-            if str(pricing.get("prompt")) == "0" and str(pricing.get("completion")) == "0":
-                m_id = m.get("id", "")
-                results.append({
-                    "id": m_id,
-                    "name": f"[OpenRouter] {m.get('name', m_id)}",
-                    "context": int(m.get("context_length") or 32768)
-                })
-    except Exception as e:
-        print(f"[Warn] OpenRouter 抓取失败: {e}")
-    return results
-
-
-def fetch_mnfst_awesome_free_apis():
-    """直接抓取 mnfst/awesome-free-llm-apis 真实根目录的 data.json 与 links.json"""
-    providers_out = []
-    models_out = []
-
-    try:
-        raw_data = fetch_json("https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/data.json", timeout=25)
-    except Exception as e:
-        print(f"[Warn] mnfst data.json 抓取失败: {e}")
-        return providers_out, models_out
-
-    links_map = {}
-    try:
-        raw_links = fetch_json("https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/links.json", timeout=15)
-        if isinstance(raw_links, dict):
-            links_map = raw_links
-    except Exception:
-        pass
-
-    # 兼容字典或列表结构遍历所有平台及下属模型
-    entries = []
-    if isinstance(raw_data, dict):
-        for k, v in raw_data.items():
-            if isinstance(v, dict):
-                v.setdefault("name", k)
-                entries.append(v)
-            elif isinstance(v, list):
-                entries.append({"name": k, "models": v})
-    elif isinstance(raw_data, list):
-        entries = raw_data
-
-    for p in entries:
-        if not isinstance(p, dict):
-            continue
-        p_name = str(p.get("name") or p.get("provider") or p.get("title") or "").strip()
-        if not p_name:
-            continue
-
-        # 提取平台链接与 Base URL
-        link_info = links_map.get(p_name, {}) if isinstance(links_map.get(p_name), dict) else {}
-        site_url = (
-            p.get("url") or p.get("website") or p.get("signup_url")
-            or link_info.get("url") or link_info.get("signup")
-            or (links_map.get(p_name) if isinstance(links_map.get(p_name), str) else "")
-            or "https://github.com/mnfst/awesome-free-llm-apis"
-        )
-        base_url = (
-            p.get("base_url") or p.get("endpoint") or p.get("api_base")
-            or link_info.get("base_url") or link_info.get("endpoint")
-            or "点击平台标题查看文档"
-        )
-
-        # 提取模型列表
-        raw_models = p.get("models") or p.get("free_models") or []
-        p_model_ids = []
-        p_rate_limits = set()
-
-        if isinstance(raw_models, list):
-            for m in raw_models:
-                if isinstance(m, str):
-                    m_id = m
-                    ctx = 32768
-                    rate = ""
-                elif isinstance(m, dict):
-                    m_id = str(m.get("id") or m.get("name") or m.get("model") or "").strip()
-                    ctx_raw = m.get("context") or m.get("context_window") or m.get("context_length") or 32768
-                    try:
-                        s_ctx = str(ctx_raw).upper().replace(",", "").strip()
-                        if "M" in s_ctx:
-                            ctx = int(float(s_ctx.replace("M", "")) * 1024 * 1024)
-                        elif "K" in s_ctx:
-                            ctx = int(float(s_ctx.replace("K", "")) * 1024)
-                        else:
-                            ctx = int(float(s_ctx))
-                    except Exception:
-                        ctx = 32768
-                    rate = str(m.get("rate_limit") or m.get("limits") or m.get("quota") or "").strip()
-                else:
-                    continue
-
-                if m_id and not m_id.startswith("+"):
-                    p_model_ids.append(m_id)
-                    if rate:
-                        p_rate_limits.add(rate)
-                    models_out.append({
-                        "id": m_id,
-                        "name": f"[{p_name}] {m_id}" + (f" ({rate})" if rate else ""),
-                        "context": ctx
-                    })
-
-        quota_text = (
-            p.get("free_tier") or p.get("quota") or p.get("rate_limit")
-            or (" / ".join(list(p_rate_limits)[:2]) if p_rate_limits else "每日验证免费额度")
-        )
-        note_text = str(p.get("notes") or p.get("description") or f"共收录 {len(p_model_ids)} 个免费模型（每日自动同步）")
-
-        providers_out.append({
-            "name": p_name,
-            "type": "官方永久免费",
-            "base_url": str(base_url),
-            "quota": str(quota_text),
-            "models": p_model_ids[:8] if p_model_ids else ["点击平台查看模型"],
-            "url": str(site_url),
-            "note": note_text,
-            "status": "每日验证"
-        })
-
-    print(f"[OK] 成功从 mnfst/awesome-free-llm-apis 抓取 {len(providers_out)} 个平台，{len(models_out)} 个模型")
-    return providers_out, models_out
-
-
 def check_status(url):
-    """检测国内接口当前是否在线"""
+    """检测中转站/接口当前是否在线"""
     if not url:
         return "正常"
     try:
@@ -224,45 +269,19 @@ def main():
     tz = timezone(timedelta(hours=8))
     now_str = datetime.now(tz).strftime("%Y-%m-%d %H:%M:%S (UTC+8)")
 
-    for p in CN_PROVIDERS:
+    for p in ALL_PROVIDERS:
         p["status"] = check_status(p.get("status_url"))
-
-    global_providers, global_models = fetch_mnfst_awesome_free_apis()
-    or_models = fetch_openrouter_free()
-
-    # 合并平台并按名称去重
-    seen_p = set()
-    all_providers = []
-    for p in (CN_PROVIDERS + global_providers):
-        key = p["name"].lower()
-        if key not in seen_p:
-            seen_p.add(key)
-            all_providers.append(p)
-
-    # 合并所有模型并去重
-    seen_m = set()
-    all_models = []
-    for m in (or_models + global_models):
-        key = m["name"]
-        if key not in seen_m:
-            seen_m.add(key)
-            all_models.append(m)
 
     output = {
         "updated_at": now_str,
-        "providers": all_providers,
-        "openrouter_free": {
-            "base_url": "https://openrouter.ai/api/v1",
-            "quota": "已全量同步 OpenRouter 实时免费池 + 全球每日验证免费 LLM 平台库",
-            "count": len(all_models),
-            "models": all_models
-        }
+        "count": len(ALL_PROVIDERS),
+        "providers": ALL_PROVIDERS
     }
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"全部完成：平台共 {len(all_providers)} 个，免费模型共 {len(all_models)} 个。")
+    print(f"更新完成：共收录 {len(ALL_PROVIDERS)} 个免费 API 平台与中转站。")
 
 
 if __name__ == "__main__":
