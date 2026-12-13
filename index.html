@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>免费 AI API 与中转站每日看板</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 14px; }
+    h1 { font-size: 1.4rem; margin: 0; color: var(--accent); }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    input, select { background: var(--card); border: 1px solid #334155; color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 0.95rem; }
+    input { flex: 1; min-width: 220px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .title { font-weight: 700; font-size: 1.05rem; }
+    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: #0284c733; color: var(--accent); }
+    .status { font-size: 0.75rem; color: var(--green); margin-left: 6px; }
+    .quota { font-size: 0.88rem; color: #e2e8f0; margin: 6px 0; }
+    .note { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .copy-box { background: #0f172a; padding: 8px 10px; border-radius: 6px; font-family: monospace; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; word-break: break-all; }
+    button { background: #334155; color: var(--text); border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; white-space: nowrap; margin-left: 8px; }
+    button:hover { background: var(--accent); color: #0f172a; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag { background: #0f172a; border: 1px solid #334155; padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-family: monospace; cursor: pointer; }
+    .tag:hover { border-color: var(--accent); color: var(--accent); }
+    .section-title { font-size: 1.15rem; margin: 20px 0 12px; color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ 免费 AI API 与中转站每日看板</h1>
+      <div class="meta" id="updatedAt">加载数据中...</div>
+    </header>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="搜索平台、模型 ID（如 gemini / deepseek / glm / free）..." />
+      <select id="typeFilter">
+        <option value="all">全部分类</option>
+        <option value="官方永久免费">官方永久免费</option>
+        <option value="第三方公益/中转">第三方公益/中转</option>
+      </select>
+    </div>
+
+    <div class="section-title">📌 主流免费平台与公益中转站</div>
+    <div class="grid" id="providerGrid"></div>
+
+    <div class="section-title" id="orTitle">🆓 OpenRouter 实时免费模型池</div>
+    <div class="card" style="margin-bottom: 14px;" id="orBanner"></div>
+    <div class="grid" id="orGrid"></div>
+  </div>
+
+  <script>
+    let globalData = null;
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text);
+      const old = btn.innerText;
+      btn.innerText = "已复制!";
+      setTimeout(() => btn.innerText = old, 1200);
+    }
+
+    function render() {
+      if (!globalData) return;
+      const kw = document.getElementById("searchInput").value.toLowerCase();
+      const typeVal = document.getElementById("typeFilter").value;
+
+      document.getElementById("updatedAt").innerText = "最后自动更新：" + globalData.updated_at;
+
+      const pGrid = document.getElementById("providerGrid");
+      pGrid.innerHTML = "";
+      globalData.providers.filter(p => {
+        const matchType = typeVal === "all" || p.type === typeVal;
+        const matchKw = p.name.toLowerCase().includes(kw) || p.note.toLowerCase().includes(kw) || p.models.some(m => m.toLowerCase().includes(kw));
+        return matchType && matchKw;
+      }).forEach(p => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-header">
+              <span class="title"><a href="${p.url}" target="_blank" style="color:inherit;text-decoration:none;">${p.name} ↗</a><span class="status">● ${p.status}</span></span>
+              <span class="badge">${p.type}</span>
+            </div>
+            <div class="quota">🎁 ${p.quota}</div>
+            <div class="note">${p.note}</div>
+          </div>
+          <div>
+            <div class="copy-box">
+              <span>${p.base_url}</span>
+              <button onclick="copyText('${p.base_url}', this)">复制URL</button>
+            </div>
+            <div class="tags">
+              ${p.models.map(m => `<span class="tag" title="点击复制模型ID" onclick="copyText('${m}', this)">${m}</span>`).join("")}
+            </div>
+          </div>
+        `;
+        pGrid.appendChild(card);
+      });
+
+      const or = globalData.openrouter_free;
+      document.getElementById("orTitle").innerText = `🆓 OpenRouter 实时免费模型池（共 ${or.count} 个可用）`;
+      document.getElementById("orBanner").innerHTML = `
+        <div class="quota">🎁 额度规则：${or.quota}</div>
+        <div class="copy-box" style="margin-top:8px;">
+          <span>${or.base_url}</span>
+          <button onclick="copyText('${or.base_url}', this)">复制 OpenRouter Base URL</button>
+        </div>
+      `;
+
+      const orGrid = document.getElementById("orGrid");
+      orGrid.innerHTML = "";
+      or.models.filter(m => m.id.toLowerCase().includes(kw) || m.name.toLowerCase().includes(kw)).forEach(m => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-header">
+            <span class="title" style="font-size:0.95rem;">${m.name}</span>
+            <span class="badge">${Math.round(m.context / 1024)}K 上下文</span>
+          </div>
+          <div class="copy-box" style="margin-top:8px;">
+            <span>${m.id}</span>
+            <button onclick="copyText('${m.id}', this)">复制ID</button>
+          </div>
+        `;
+        orGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("typeFilter").addEventListener("change", render);
+
+    fetch("data.json?t=" + Date.now())
+      .then(r => r.json())
+      .then(data => { globalData = data; render(); });
+  </script>
+</body>
+</html>
