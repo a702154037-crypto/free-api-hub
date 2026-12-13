@@ -1,91 +1,6 @@
 {
-  "updated_at": "2026-12-13 11:39:50 (UTC+8)",
+  "updated_at": "2026-12-13 11:45:07 (UTC+8)",
   "providers": [
-    {
-      "name": "Google AI Studio",
-      "type": "官方永久免费",
-      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
-      "quota": "按项目独立限速（RPM/RPD），无需绑卡",
-      "models": [
-        "gemini-3.8-flash",
-        "gemini-3.5-flash",
-        "gemma-4-31b-it"
-      ],
-      "url": "https://aistudio.google.com/",
-      "note": "上下文极大，多模态强；非欧盟区免费层输入可能用于改进模型",
-      "status": "正常"
-    },
-    {
-      "name": "Groq",
-      "type": "官方永久免费",
-      "base_url": "https://api.groq.com/openai/v1",
-      "quota": "30 RPM / 1,000 RPD / 20万 Token/天，免绑卡",
-      "models": [
-        "openai/gpt-oss-120b",
-        "llama-3.3-70b-versatile",
-        "qwen-qwq-32b"
-      ],
-      "url": "https://console.groq.com/",
-      "note": "推理速度极快，默认不拿免费层数据训练",
-      "status": "正常"
-    },
-    {
-      "name": "Cerebras",
-      "type": "官方永久免费",
-      "base_url": "https://api.cerebras.ai/v1",
-      "quota": "每天 100 万 Token（30 RPM），免绑卡",
-      "models": [
-        "gpt-oss-120b",
-        "qwen-3-32b",
-        "deepseek-r1-distill-llama-70b"
-      ],
-      "url": "https://cloud.cerebras.ai/",
-      "note": "超高速推理，免费版单次上下文限制约 8K",
-      "status": "正常"
-    },
-    {
-      "name": "Mistral (La Plateforme)",
-      "type": "官方永久免费",
-      "base_url": "https://api.mistral.ai/v1",
-      "quota": "实验层每月约 10 亿 Token（1 RPS），需验证手机号",
-      "models": [
-        "mistral-large-latest",
-        "mistral-small-latest",
-        "codestral-latest"
-      ],
-      "url": "https://console.mistral.ai/",
-      "note": "月度免费总额度极高，控制台可关闭数据训练",
-      "status": "正常"
-    },
-    {
-      "name": "NVIDIA NIM",
-      "type": "官方永久免费",
-      "base_url": "https://integrate.api.nvidia.com/v1",
-      "quota": "开发者免费测试接口（40 RPM），免绑卡",
-      "models": [
-        "meta/llama-3.3-70b-instruct",
-        "deepseek-ai/deepseek-r1",
-        "qwen/qwen3-235b"
-      ],
-      "url": "https://build.nvidia.com/",
-      "note": "90+ 款开源模型，适合个人测试，禁止商用生产",
-      "status": "正常"
-    },
-    {
-      "name": "GitHub Models",
-      "type": "官方永久免费",
-      "base_url": "https://models.inference.ai.azure.com",
-      "quota": "有 GitHub 账号即可免费用，按账号等级限频",
-      "models": [
-        "gpt-4o",
-        "gpt-4o-mini",
-        "DeepSeek-R1",
-        "Meta-Llama-3.3-70B-Instruct"
-      ],
-      "url": "https://github.com/marketplace/models",
-      "note": "直接用 GitHub PAT 令牌调用，支持多款闭源与开源模型",
-      "status": "正常"
-    },
     {
       "name": "智谱开放平台 (Z.ai)",
       "type": "官方永久免费",
@@ -112,7 +27,7 @@
         "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"
       ],
       "url": "https://cloud.siliconflow.cn/",
-      "note": "国内直连，部分开源小模型标注免费（0元/百万Token）",
+      "note": "国内直连，部分开源小模型永久 0 元",
       "status": "在线"
     },
     {
@@ -145,25 +60,86 @@
       "status": "正常"
     },
     {
-      "name": "AirForce 公益接口",
-      "type": "第三方公益/中转",
-      "base_url": "https://api.airforce/v1",
-      "status_url": "https://api.airforce/v1/models",
-      "quota": "Google/GitHub 登录，每天免费 1,000 次请求（1 RPM）",
+      "name": "腾讯混元 (Hunyuan)",
+      "type": "官方永久免费",
+      "base_url": "https://api.hunyuan.cloud.tencent.com/v1",
+      "quota": "hunyuan-lite 长期免费（并发 5），注册送百万 Token",
       "models": [
-        "glm-5",
-        "deepseek-v3",
-        "gpt-4o-mini"
+        "hunyuan-lite",
+        "hunyuan-standard"
       ],
-      "url": "https://api.airforce/",
-      "note": "海外免费聚合接口，适合低频测试",
-      "status": "在线"
+      "url": "https://console.cloud.tencent.com/hunyuan",
+      "note": "国内直连稳定，适合日常中文对话",
+      "status": "正常"
+    },
+    {
+      "name": "讯飞星火 (Spark Lite)",
+      "type": "官方永久免费",
+      "base_url": "https://spark-api-open.xf-yun.com/v1",
+      "quota": "Spark Lite 永久免费无限量（限并发 2）",
+      "models": [
+        "lite",
+        "generalv3.5"
+      ],
+      "url": "https://console.xfyun.cn/",
+      "note": "国内直连免代理，个人实名即可永久免费用",
+      "status": "正常"
+    },
+    {
+      "name": "providers",
+      "type": "官方永久免费",
+      "base_url": "点击平台标题查看文档",
+      "quota": "每日验证免费额度",
+      "models": [
+        "Aion Labs",
+        "Cohere",
+        "Google Gemini",
+        "Z AI (Zhipu AI)",
+        "AxForge",
+        "Cloudflare Workers AI",
+        "Gonka Broker",
+        "Groq"
+      ],
+      "url": "https://github.com/mnfst/awesome-free-llm-apis",
+      "note": "共收录 18 个免费模型（每日自动同步）",
+      "status": "每日验证"
+    },
+    {
+      "name": "footnotes",
+      "type": "官方永久免费",
+      "base_url": "点击平台标题查看文档",
+      "quota": "每日验证免费额度",
+      "models": [
+        "1",
+        "2",
+        "4",
+        "5",
+        "6",
+        "7",
+        "9",
+        "10"
+      ],
+      "url": "https://github.com/mnfst/awesome-free-llm-apis",
+      "note": "共收录 16 个免费模型（每日自动同步）",
+      "status": "每日验证"
+    },
+    {
+      "name": "glossary",
+      "type": "官方永久免费",
+      "base_url": "点击平台标题查看文档",
+      "quota": "每日验证免费额度",
+      "models": [
+        "点击平台查看模型"
+      ],
+      "url": "https://github.com/mnfst/awesome-free-llm-apis",
+      "note": "共收录 0 个免费模型（每日自动同步）",
+      "status": "每日验证"
     }
   ],
   "openrouter_free": {
     "base_url": "https://openrouter.ai/api/v1",
-    "quota": "已自动聚合 OpenRouter 实时免费池 + GitHub 每日验证全网免费模型库",
-    "count": 14,
+    "quota": "已全量同步 OpenRouter 实时免费池 + 全球每日验证免费 LLM 平台库",
+    "count": 48,
     "models": [
       {
         "id": "meta/muse-ember-1.1:free",
@@ -234,6 +210,176 @@
         "id": "openrouter/free",
         "name": "[OpenRouter] Free Models Router",
         "context": 200000
+      },
+      {
+        "id": "Aion Labs",
+        "name": "[providers] Aion Labs",
+        "context": 32768
+      },
+      {
+        "id": "Cohere",
+        "name": "[providers] Cohere",
+        "context": 32768
+      },
+      {
+        "id": "Google Gemini",
+        "name": "[providers] Google Gemini",
+        "context": 32768
+      },
+      {
+        "id": "Z AI (Zhipu AI)",
+        "name": "[providers] Z AI (Zhipu AI)",
+        "context": 32768
+      },
+      {
+        "id": "AxForge",
+        "name": "[providers] AxForge",
+        "context": 32768
+      },
+      {
+        "id": "Cloudflare Workers AI",
+        "name": "[providers] Cloudflare Workers AI",
+        "context": 32768
+      },
+      {
+        "id": "Gonka Broker",
+        "name": "[providers] Gonka Broker",
+        "context": 32768
+      },
+      {
+        "id": "Groq",
+        "name": "[providers] Groq",
+        "context": 32768
+      },
+      {
+        "id": "Inpherio",
+        "name": "[providers] Inpherio",
+        "context": 32768
+      },
+      {
+        "id": "Kilo Code",
+        "name": "[providers] Kilo Code",
+        "context": 32768
+      },
+      {
+        "id": "LLM7.io",
+        "name": "[providers] LLM7.io",
+        "context": 32768
+      },
+      {
+        "id": "ModelScope",
+        "name": "[providers] ModelScope",
+        "context": 32768
+      },
+      {
+        "id": "NVIDIA NIM",
+        "name": "[providers] NVIDIA NIM",
+        "context": 32768
+      },
+      {
+        "id": "OpenRouter",
+        "name": "[providers] OpenRouter",
+        "context": 32768
+      },
+      {
+        "id": "OVHcloud AI Endpoints",
+        "name": "[providers] OVHcloud AI Endpoints",
+        "context": 32768
+      },
+      {
+        "id": "Runcrate",
+        "name": "[providers] Runcrate",
+        "context": 32768
+      },
+      {
+        "id": "SiliconFlow",
+        "name": "[providers] SiliconFlow",
+        "context": 32768
+      },
+      {
+        "id": "Vaaya",
+        "name": "[providers] Vaaya",
+        "context": 32768
+      },
+      {
+        "id": "1",
+        "name": "[footnotes] 1",
+        "context": 32768
+      },
+      {
+        "id": "2",
+        "name": "[footnotes] 2",
+        "context": 32768
+      },
+      {
+        "id": "4",
+        "name": "[footnotes] 4",
+        "context": 32768
+      },
+      {
+        "id": "5",
+        "name": "[footnotes] 5",
+        "context": 32768
+      },
+      {
+        "id": "6",
+        "name": "[footnotes] 6",
+        "context": 32768
+      },
+      {
+        "id": "7",
+        "name": "[footnotes] 7",
+        "context": 32768
+      },
+      {
+        "id": "9",
+        "name": "[footnotes] 9",
+        "context": 32768
+      },
+      {
+        "id": "10",
+        "name": "[footnotes] 10",
+        "context": 32768
+      },
+      {
+        "id": "11",
+        "name": "[footnotes] 11",
+        "context": 32768
+      },
+      {
+        "id": "12",
+        "name": "[footnotes] 12",
+        "context": 32768
+      },
+      {
+        "id": "14",
+        "name": "[footnotes] 14",
+        "context": 32768
+      },
+      {
+        "id": "15",
+        "name": "[footnotes] 15",
+        "context": 32768
+      },
+      {
+        "id": "16",
+        "name": "[footnotes] 16",
+        "context": 32768
+      },
+      {
+        "id": "17",
+        "name": "[footnotes] 17",
+        "context": 32768
+      },
+      {
+        "id": "18",
+        "name": "[footnotes] 18",
+        "context": 32768
+      },
+      {
+        "id": "19",
+        "name": "[footnotes] 19",
+        "context": 32768
       }
     ]
   }
